@@ -1,0 +1,2 @@
+export type AuthMode = 'register' | 'forgot-password' | 'resend-verification' | 'verify-email' | 'reset-password' | 'accept-invitation';
+export const authTitles: Record<AuthMode, string> = { register: 'Đăng ký cư dân', 'forgot-password': 'Quên mật khẩu', 'resend-verification': 'Gửi lại email xác minh', 'verify-email': 'Xác minh email', 'reset-password': 'Đặt lại mật khẩu', 'accept-invitation': 'Kích hoạt tài khoản' };

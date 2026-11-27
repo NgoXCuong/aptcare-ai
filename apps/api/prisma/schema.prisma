@@ -1,0 +1,384 @@
+generator client {
+  provider        = "prisma-client"
+  output          = "../src/generated/prisma"
+  previewFeatures = ["partialIndexes"]
+  moduleFormat    = "cjs"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model SystemSetting {
+  key       String   @id
+  value     String
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("system_settings")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This table contains exclusion constraints and requires additional setup for migrations. Visit https://pris.ly/d/exclusion-constraints for more info.
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+model apartment_memberships {
+  id                                            String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  apartment_id                                  String     @db.Uuid
+  user_id                                       String     @db.Uuid
+  relationship                                  String     @db.VarChar(20)
+  start_date                                    DateTime   @default(dbgenerated("CURRENT_DATE")) @db.Date
+  end_date                                      DateTime?  @db.Date
+  created_by                                    String     @db.Uuid
+  created_at                                    DateTime   @default(now()) @db.Timestamptz(6)
+  apartments                                    apartments @relation(fields: [apartment_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  users_apartment_memberships_created_byTousers users      @relation("apartment_memberships_created_byTousers", fields: [created_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  users_apartment_memberships_user_idTousers    users      @relation("apartment_memberships_user_idTousers", fields: [user_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([apartment_id, start_date, end_date], map: "memberships_apartment_idx")
+  @@index([user_id, start_date, end_date], map: "memberships_user_idx")
+}
+
+model apartments {
+  applications ResidentApplication[]
+  id                    String                  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  building_id           String                  @db.Uuid
+  code                  String                  @db.VarChar(20)
+  floor_label           String                  @db.VarChar(20)
+  is_active             Boolean                 @default(true)
+  apartment_memberships apartment_memberships[]
+  buildings             buildings               @relation(fields: [building_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  incidents             incidents[]
+
+  @@unique([building_id, code])
+  @@unique([id, building_id])
+}
+
+model buildings {
+  id         String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  code       String       @unique @db.VarChar(20)
+  name       String       @db.VarChar(150)
+  address    String?
+  is_active  Boolean      @default(true)
+  created_at DateTime     @default(now()) @db.Timestamptz(6)
+  apartments apartments[]
+  documents  documents[]
+  incidents  incidents[]
+  users      users[]
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model chat_messages {
+  id              String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id         String   @db.Uuid
+  conversation_id String   @db.Uuid
+  role            String   @db.VarChar(20)
+  content         String
+  sources         Json     @default("[]")
+  model_name      String?
+  created_at      DateTime @default(now()) @db.Timestamptz(6)
+  users           users    @relation(fields: [user_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([user_id, conversation_id, created_at, id], map: "chat_messages_owner_idx")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model document_chunks {
+  id            String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  document_id   String                 @db.Uuid
+  ordinal       Int
+  content       String
+  page_number   Int?
+  section_title String?
+  embedding     Unsupported("vector(1536)")?
+  documents     documents              @relation(fields: [document_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([document_id, ordinal])
+  // Introspection retains index identity; custom migration supplies HNSW/vector_cosine_ops.
+  @@index([embedding], map: "document_chunks_vector_idx")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+model documents {
+  id                                 String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  title                              String            @db.VarChar(200)
+  building_id                        String?           @db.Uuid
+  object_key                         String            @unique
+  original_name                      String
+  uploaded_by                        String            @db.Uuid
+  audience                           String            @default("STAFF") @db.VarChar(20)
+  status                             String            @default("PENDING") @db.VarChar(20)
+  approved_by                        String?           @db.Uuid
+  approved_at                        DateTime?         @db.Timestamptz(6)
+  embedding_model                    String?
+  created_at                         DateTime          @default(now()) @db.Timestamptz(6)
+  updated_at                         DateTime          @default(now()) @db.Timestamptz(6)
+  document_chunks                    document_chunks[]
+  users_documents_approved_byTousers users?            @relation("documents_approved_byTousers", fields: [approved_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  buildings                          buildings?        @relation(fields: [building_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  users_documents_uploaded_byTousers users             @relation("documents_uploaded_byTousers", fields: [uploaded_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model feedback {
+  id          String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  incident_id String    @unique @db.Uuid
+  user_id     String    @db.Uuid
+  rating      Int       @db.SmallInt
+  comment     String?
+  created_at  DateTime  @default(now()) @db.Timestamptz(6)
+  incidents   incidents @relation(fields: [incident_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  users       users     @relation(fields: [user_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model incident_assignments {
+  id                                              String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  incident_id                                     String    @unique(map: "assignments_current_uq", where: raw("(ended_at IS NULL)")) @db.Uuid
+  technician_id                                   String    @db.Uuid
+  assigned_by                                     String    @db.Uuid
+  assigned_at                                     DateTime  @default(now()) @db.Timestamptz(6)
+  accepted_at                                     DateTime? @db.Timestamptz(6)
+  ended_at                                        DateTime? @db.Timestamptz(6)
+  end_reason                                      String?
+  users_incident_assignments_assigned_byTousers   users     @relation("incident_assignments_assigned_byTousers", fields: [assigned_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  incidents                                       incidents @relation(fields: [incident_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  users_incident_assignments_technician_idTousers users     @relation("incident_assignments_technician_idTousers", fields: [technician_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([technician_id, ended_at], map: "assignments_technician_idx")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model incident_attachments {
+  id                String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  incident_id       String             @db.Uuid
+  comment_id        String?            @db.Uuid
+  uploaded_by       String             @db.Uuid
+  object_key        String             @unique
+  original_name     String
+  mime_type         String             @db.VarChar(150)
+  byte_size         BigInt
+  purpose           String             @db.VarChar(20)
+  is_internal       Boolean            @default(true)
+  created_at        DateTime           @default(now()) @db.Timestamptz(6)
+  incident_comments incident_comments? @relation(fields: [comment_id, incident_id], references: [id, incident_id], onDelete: NoAction, onUpdate: NoAction)
+  incidents         incidents          @relation(fields: [incident_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  users             users              @relation(fields: [uploaded_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+model incident_categories {
+  code                                                                  String           @id @db.VarChar(30)
+  name                                                                  String           @db.VarChar(100)
+  description                                                           String?
+  is_active                                                             Boolean          @default(true)
+  incidents                                                             incidents[]
+  ml_predictions_ml_predictions_confirmed_categoryToincident_categories ml_predictions[] @relation("ml_predictions_confirmed_categoryToincident_categories")
+  ml_predictions_ml_predictions_predicted_categoryToincident_categories ml_predictions[] @relation("ml_predictions_predicted_categoryToincident_categories")
+  users                                                                 users[]
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model incident_comments {
+  id                   String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  incident_id          String                 @db.Uuid
+  author_id            String                 @db.Uuid
+  body                 String
+  is_internal          Boolean                @default(false)
+  created_at           DateTime               @default(now()) @db.Timestamptz(6)
+  incident_attachments incident_attachments[]
+  users                users                  @relation(fields: [author_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  incidents            incidents              @relation(fields: [incident_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([id, incident_id])
+  @@index([incident_id, created_at, id], map: "incident_comments_idx")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model incident_history {
+  id          BigInt    @id @default(autoincrement())
+  incident_id String    @db.Uuid
+  actor_id    String    @db.Uuid
+  event_type  String    @db.VarChar(30)
+  old_data    Json?
+  new_data    Json
+  reason      String?
+  created_at  DateTime  @default(now()) @db.Timestamptz(6)
+  users       users     @relation(fields: [actor_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  incidents   incidents @relation(fields: [incident_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([incident_id, id], map: "incident_history_idx")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+model incidents {
+  id                                       String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  ticket_no                                BigInt                 @unique @default(autoincrement())
+  reporter_id                              String                 @db.Uuid
+  building_id                              String                 @db.Uuid
+  apartment_id                             String?                @db.Uuid
+  location_type                            String                 @default("UNKNOWN") @db.VarChar(20)
+  location_description                     String
+  title                                    String                 @db.VarChar(200)
+  description                              String
+  category_code                            String?                @db.VarChar(30)
+  priority                                 String                 @default("NORMAL") @db.VarChar(20)
+  status                                   String                 @default("NEW") @db.VarChar(30)
+  response_due_at                          DateTime?              @db.Timestamptz(6)
+  resolution_due_at                        DateTime?              @db.Timestamptz(6)
+  first_responded_at                       DateTime?              @db.Timestamptz(6)
+  resolved_at                              DateTime?              @db.Timestamptz(6)
+  closed_at                                DateTime?              @db.Timestamptz(6)
+  root_cause                               String?
+  resolution_summary                       String?
+  estimated_cost                           BigInt?
+  actual_cost                              BigInt?
+  funding_source                           String                 @default("UNDETERMINED") @db.VarChar(30)
+  payer_description                        String?
+  cost_basis                               String?
+  cost_visible_to_reporter                 Boolean                @default(false)
+  cost_confirmed_by                        String?                @db.Uuid
+  cost_confirmed_at                        DateTime?              @db.Timestamptz(6)
+  updated_by                               String                 @db.Uuid
+  change_reason                            String?
+  version                                  Int                    @default(1)
+  created_at                               DateTime               @default(now()) @db.Timestamptz(6)
+  updated_at                               DateTime               @default(now()) @db.Timestamptz(6)
+  feedback                                 feedback?
+  incident_assignments                     incident_assignments[]
+  incident_attachments                     incident_attachments[]
+  incident_comments                        incident_comments[]
+  incident_history                         incident_history[]
+  apartments                               apartments?            @relation(fields: [apartment_id, building_id], references: [id, building_id], onDelete: NoAction, onUpdate: NoAction)
+  buildings                                buildings              @relation(fields: [building_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  incident_categories                      incident_categories?   @relation(fields: [category_code], references: [code], onDelete: NoAction, onUpdate: NoAction)
+  users_incidents_cost_confirmed_byTousers users?                 @relation("incidents_cost_confirmed_byTousers", fields: [cost_confirmed_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  users_incidents_reporter_idTousers       users                  @relation("incidents_reporter_idTousers", fields: [reporter_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  users_incidents_updated_byTousers        users                  @relation("incidents_updated_byTousers", fields: [updated_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  ml_predictions                           ml_predictions[]
+  notifications                            notifications[]
+
+  @@index([resolution_due_at], map: "incidents_due_idx", where: raw("((status)::text <> ALL ((ARRAY['CLOSED'::character varying, 'REJECTED'::character varying, 'CANCELLED'::character varying])::text[]))"))
+  @@index([building_id, status, created_at(sort: Desc)], map: "incidents_queue_idx")
+  @@index([reporter_id, created_at(sort: Desc)], map: "incidents_reporter_idx")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+model ml_predictions {
+  id                                                                         String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  incident_id                                                                String               @db.Uuid
+  model_version                                                              String
+  predicted_category                                                         String               @db.VarChar(30)
+  confidence                                                                 Float?
+  raw_score                                                                  Float?
+  input_sha256                                                               String
+  confirmed_category                                                         String?              @db.VarChar(30)
+  reviewed_by                                                                String?              @db.Uuid
+  reviewed_at                                                                DateTime?            @db.Timestamptz(6)
+  created_at                                                                 DateTime             @default(now()) @db.Timestamptz(6)
+  incident_categories_ml_predictions_confirmed_categoryToincident_categories incident_categories? @relation("ml_predictions_confirmed_categoryToincident_categories", fields: [confirmed_category], references: [code], onDelete: NoAction, onUpdate: NoAction)
+  incidents                                                                  incidents            @relation(fields: [incident_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  incident_categories_ml_predictions_predicted_categoryToincident_categories incident_categories  @relation("ml_predictions_predicted_categoryToincident_categories", fields: [predicted_category], references: [code], onDelete: NoAction, onUpdate: NoAction)
+  users                                                                      users?               @relation(fields: [reviewed_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([incident_id, created_at(sort: Desc)], map: "ml_predictions_incident_idx")
+}
+
+model notifications {
+  id          String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id     String     @db.Uuid
+  incident_id String?    @db.Uuid
+  title       String     @db.VarChar(200)
+  body        String
+  read_at     DateTime?  @db.Timestamptz(6)
+  created_at  DateTime   @default(now()) @db.Timestamptz(6)
+  incidents   incidents? @relation(fields: [incident_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  users       users      @relation(fields: [user_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([user_id, read_at, created_at(sort: Desc)], map: "notifications_user_idx")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model users {
+  staff_version Int @default(1)
+  authTokens AuthToken[]
+  applications ResidentApplication[] @relation("Applicant")
+  reviews ResidentApplication[] @relation("Reviewer")
+  email_verified_at                                              DateTime?               @db.Timestamptz(6)
+  account_state                                                  String                  @default("ACTIVE") @db.VarChar(20)
+  id                                                             String                  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  full_name                                                      String                  @db.VarChar(150)
+  email                                                          String                  @unique @db.VarChar(255)
+  password_hash                                                  String
+  phone                                                          String?                 @db.VarChar(30)
+  role                                                           String                  @db.VarChar(20)
+  building_id                                                    String?                 @db.Uuid
+  specialty_category_code                                        String?                 @db.VarChar(30)
+  is_available                                                   Boolean                 @default(true)
+  is_active                                                      Boolean                 @default(true)
+  token_version                                                  Int                     @default(0)
+  created_at                                                     DateTime                @default(now()) @db.Timestamptz(6)
+  updated_at                                                     DateTime                @default(now()) @db.Timestamptz(6)
+  apartment_memberships_apartment_memberships_created_byTousers  apartment_memberships[] @relation("apartment_memberships_created_byTousers")
+  apartment_memberships_apartment_memberships_user_idTousers     apartment_memberships[] @relation("apartment_memberships_user_idTousers")
+  chat_messages                                                  chat_messages[]
+  documents_documents_approved_byTousers                         documents[]             @relation("documents_approved_byTousers")
+  documents_documents_uploaded_byTousers                         documents[]             @relation("documents_uploaded_byTousers")
+  feedback                                                       feedback[]
+  incident_assignments_incident_assignments_assigned_byTousers   incident_assignments[]  @relation("incident_assignments_assigned_byTousers")
+  incident_assignments_incident_assignments_technician_idTousers incident_assignments[]  @relation("incident_assignments_technician_idTousers")
+  incident_attachments                                           incident_attachments[]
+  incident_comments                                              incident_comments[]
+  incident_history                                               incident_history[]
+  incidents_incidents_cost_confirmed_byTousers                   incidents[]             @relation("incidents_cost_confirmed_byTousers")
+  incidents_incidents_reporter_idTousers                         incidents[]             @relation("incidents_reporter_idTousers")
+  incidents_incidents_updated_byTousers                          incidents[]             @relation("incidents_updated_byTousers")
+  ml_predictions                                                 ml_predictions[]
+  notifications                                                  notifications[]
+  buildings                                                      buildings?              @relation(fields: [building_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  incident_categories                                            incident_categories?    @relation(fields: [specialty_category_code], references: [code], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([building_id, role], map: "users_building_role_idx")
+}
+
+model AuthToken {
+  id String @id @default(uuid()) @db.Uuid
+  userId String @db.Uuid
+  purpose String @db.VarChar(20)
+  digest String @unique @db.VarChar(64)
+  expiresAt DateTime @db.Timestamptz(6)
+  createdAt DateTime @default(now()) @db.Timestamptz(6)
+  user users @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  @@index([userId, purpose, createdAt])
+  @@map("auth_tokens")
+}
+
+model AuthMail {
+  id String @id @default(uuid()) @db.Uuid
+  payload String
+  attempts Int @default(0)
+  availableAt DateTime @default(now()) @db.Timestamptz(6)
+  lockedUntil DateTime? @db.Timestamptz(6)
+  sentAt DateTime? @db.Timestamptz(6)
+  createdAt DateTime @default(now()) @db.Timestamptz(6)
+  @@index([sentAt, availableAt])
+  @@map("auth_mail")
+}
+
+model ResidentApplication {
+  id String @id @default(uuid()) @db.Uuid
+  userId String @db.Uuid
+  apartmentId String @db.Uuid
+  relationship String @db.VarChar(20)
+  status String @default("PENDING") @db.VarChar(20)
+  reviewedBy String? @db.Uuid
+  reviewedAt DateTime? @db.Timestamptz(6)
+  reason String? @db.VarChar(500)
+  createdAt DateTime @default(now()) @db.Timestamptz(6)
+  user users @relation("Applicant", fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  reviewer users? @relation("Reviewer", fields: [reviewedBy], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  apartment apartments @relation(fields: [apartmentId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  @@index([status, createdAt])
+  @@unique([userId, apartmentId], map: "resident_applications_open_idx", where: raw("((status)::text = ANY ((ARRAY['PENDING'::character varying, 'INVITED'::character varying])::text[]))"))
+  @@map("resident_applications")
+}

@@ -1,0 +1,8 @@
+﻿/* Điểm vào CSS của AptCare AI — tách theo từng khu vực chức năng (<= 300 dòng/file). */
+@import "./styles/tokens.css";
+@import "./styles/auth-forms.css";
+@import "./styles/crm-layout.css";
+@import "./styles/crm-users.css";
+@import "./styles/crm-responsive.css";
+@import "./styles/auth-public.css";
+@import "./styles/auth-responsive-home.css";

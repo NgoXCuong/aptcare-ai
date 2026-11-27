@@ -1,0 +1,121 @@
+﻿/* AptCare CRM: semantic tokens apply to the app and shadcn portals. */
+:root {
+  --background: #ffffff;
+  --foreground: #172033;
+  --card: #ffffff;
+  --card-foreground: #172033;
+  --popover: #ffffff;
+  --popover-foreground: #172033;
+  --primary: #2563eb;
+  --primary-foreground: #ffffff;
+  --secondary: #edf2f7;
+  --secondary-foreground: #334155;
+  --muted: #f1f5f9;
+  --muted-foreground: #475569;
+  --accent: #eff6ff;
+  --accent-foreground: #1d4ed8;
+  --destructive: #b91c1c;
+  --border: #dce2ea;
+  --input: #cbd5e1;
+  --ring: #3b82f6;
+  --radius: 0.5rem;
+  --app-bg: #f5f7fb;
+  --success-bg: #eaf8ee;
+  --success-text: #166534;
+  --error-bg: #fff1f2;
+  --error-text: #b91c1c;
+}
+.dark {
+  --background: #172235;
+  --foreground: #f1f5f9;
+  --card: #172235;
+  --card-foreground: #f1f5f9;
+  --popover: #1c2a40;
+  --popover-foreground: #f1f5f9;
+  --primary: #8bbcff;
+  --primary-foreground: #10203a;
+  --secondary: #26364e;
+  --secondary-foreground: #e2e8f0;
+  --muted: #223148;
+  --muted-foreground: #bdcada;
+  --accent: #243d60;
+  --accent-foreground: #d0e4ff;
+  --destructive: #fca5a5;
+  --border: #354359;
+  --input: #51627a;
+  --ring: #8bbcff;
+  --app-bg: #101827;
+  --success-bg: #163b2c;
+  --success-text: #b2e8c5;
+  --error-bg: #40232d;
+  --error-text: #fecdd3;
+}
+body {
+  background: var(--app-bg);
+  color: var(--foreground);
+  font-family: Arial, Helvetica, sans-serif;
+}
+button,
+input,
+select {
+  font-family: inherit;
+}
+.theme-to-light {
+  display: none;
+}
+.dark .theme-to-light {
+  display: inline-flex;
+}
+.dark .theme-to-dark {
+  display: none;
+}
+.theme-switch button {
+  height: 34px;
+  gap: 7px;
+  font-size: 13px;
+}
+.crm-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--foreground);
+  text-decoration: none;
+  font-size: 23px;
+  font-weight: 700;
+  letter-spacing: -0.8px;
+}
+.crm-brand-icon {
+  width: 40px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  background: #2563eb;
+  color: #fff;
+  border-radius: 9px;
+  flex-shrink: 0;
+}
+.crm-brand b {
+  color: var(--primary);
+  font-weight: 700;
+}
+.crm-brand small {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0;
+  color: var(--muted-foreground);
+}
+.crm-brand-light {
+  color: #fff;
+}
+.crm-brand-light b {
+  color: #aacaff;
+}
+.crm-brand-light small {
+  color: #d1e0f9;
+}
+.crm-brand-light .crm-brand-icon {
+  background: #ffffff14;
+  border: 1px solid #ffffff35;
+}

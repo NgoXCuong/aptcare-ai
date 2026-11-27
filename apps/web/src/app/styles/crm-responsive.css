@@ -1,0 +1,198 @@
+﻿@media (min-width: 1500px) {
+  .login-intro {
+    padding-inline: 65px;
+  }
+  .login-intro-content {
+    margin-inline: auto;
+  }
+}
+@media (max-width: 1100px) {
+  .login-intro {
+    padding-inline: 30px;
+  }
+  .login-main {
+    padding-inline: 30px;
+  }
+  .crm-sidebar {
+    width: 225px;
+    padding-inline: 14px;
+  }
+  .crm-sidebar-user {
+    margin-inline: -14px;
+    padding-inline: 14px;
+  }
+  .crm-sidebar .crm-brand {
+    font-size: 21px;
+  }
+  .crm-sidebar .crm-brand small {
+    font-size: 10px;
+  }
+  .crm-header {
+    padding-inline: 24px;
+  }
+  .crm-content {
+    padding: 28px 24px;
+  }
+  .account-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .account-side {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+  }
+  .crm-breadcrumb > span {
+    display: none;
+  }
+  .crm-breadcrumb > svg:nth-child(3) {
+    display: none;
+  }
+  .crm-page-heading h1 {
+    font-size: 25px;
+  }
+}
+@media (max-width: 800px) {
+  .login-page {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .login-intro {
+    display: none;
+  }
+  .login-main {
+    min-height: 100svh;
+    padding: 22px 25px;
+  }
+  .login-topbar {
+    justify-content: space-between;
+  }
+  .login-mobile-brand {
+    display: block;
+  }
+  .login-mobile-brand .crm-brand {
+    font-size: 21px;
+  }
+  .login-mobile-brand .crm-brand small {
+    font-size: 10px;
+  }
+  .login-form-container {
+    max-width: 400px;
+    padding-block: 50px;
+  }
+  .crm-sidebar {
+    display: none;
+  }
+  .crm-mobile-nav {
+    display: flex;
+    gap: 8px;
+    background: var(--background);
+    padding: 10px 20px;
+    border-bottom: 1px solid var(--border);
+  }
+  .crm-header {
+    min-height: 65px;
+    padding: 14px 20px;
+  }
+  .crm-header-actions {
+    gap: 8px;
+  }
+  .crm-breadcrumb {
+    font-size: 12px;
+    gap: 7px;
+  }
+  .crm-content {
+    padding: 26px 20px;
+  }
+  .crm-footer {
+    padding-inline: 20px;
+  }
+}
+@media (max-width: 520px) {
+  .login-main {
+    padding: 20px;
+  }
+  .login-topbar .theme-switch span {
+    display: none;
+  }
+  .login-topbar .theme-switch button {
+    width: 35px;
+    padding: 0;
+  }
+  .login-form-container h1 {
+    font-size: 27px;
+  }
+  .login-form-container {
+    padding-block: 45px;
+  }
+  .login-footer {
+    font-size: 11px;
+  }
+  .crm-header {
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .crm-header-actions {
+    margin-left: auto;
+  }
+  .crm-header-actions .theme-switch span {
+    display: none;
+  }
+  .crm-header-actions .theme-switch button {
+    width: 34px;
+    padding: 0;
+  }
+  .crm-header-actions > button {
+    font-size: 12px;
+    padding-inline: 9px;
+  }
+  .crm-breadcrumb > svg:first-child {
+    display: none;
+  }
+  .crm-page-heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 15px;
+    margin-bottom: 23px;
+  }
+  .crm-page-heading h1 {
+    font-size: 24px;
+  }
+  .crm-content {
+    padding: 24px 16px;
+  }
+  .crm-content [data-slot="card-header"],
+  .crm-content [data-slot="card-content"] {
+    padding-inline: 18px;
+  }
+  .crm-content .users-table-content {
+    padding-inline: 0;
+  }
+  .account-details {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 23px;
+  }
+  .account-side {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .crm-footer {
+    flex-direction: column;
+    align-items: flex-start;
+    padding-inline: 16px;
+  }
+  .users-pagination {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 15px;
+  }
+  .user-form-dialog {
+    padding: 21px;
+  }
+  .user-create-form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .users-list-header {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 12px;
+  }
+}
+
+/* Public auth layout with shared navigation and a framed sign-in form. */
